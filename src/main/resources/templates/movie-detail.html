@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Chi tiết phim</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        header {
+            padding: 20px 40px;
+            border-bottom: 1px solid #333;
+        }
+        header a { color: #ffcc00; text-decoration: none; }
+        header a:hover { text-decoration: underline; }
+        .detail-wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        .movie-header h1 {
+            color: #ffcc00;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        .movie-header .meta { color: #999; margin-bottom: 16px; }
+        .movie-header p { color: #ccc; line-height: 1.6; }
+        .showtimes {
+            margin-top: 40px;
+        }
+        .showtimes h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #e50914;
+        }
+        .showtime-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #262626;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .showtime-info strong { display: block; margin-bottom: 4px; }
+        .showtime-info span { color: #aaa; font-size: 0.9rem; }
+        .btn-book {
+            background: #e50914;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .btn-book:hover { background: #ff1a25; }
+        .empty-showtimes {
+            color: #888;
+            padding: 24px;
+            background: #262626;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a th:href="@{/}">← Quay lại trang chủ</a>
+</header>
+
+<div class="detail-wrap">
+    <div class="movie-header" th:if="${posterUrl != null}">
+        <img th:src="${posterUrl}"
+             th:alt="${movie.title}"
+             referrerpolicy="no-referrer"
+             style="max-width:220px;border-radius:8px;margin-bottom:16px;display:block;"/>
+    </div>
+    <div class="movie-header">
+        <h1 th:text="${movie.title}">Tên phim</h1>
+        <p class="meta" th:text="${movie.duration + ' phút'}">Thời lượng</p>
+        <p th:if="${movie.genres != null and !movie.genres.isEmpty()}" style="color:#ffcc00;margin-bottom:12px;">
+            <span th:each="g, stat : ${movie.genres}">
+                <span th:text="${g.name}"></span><span th:if="${!stat.last}"> · </span>
+            </span>
+        </p>
+        <p th:text="${movie.description != null ? movie.description : 'Chưa có mô tả.'}">Mô tả</p>
+    </div>
+
+    <section class="showtimes">
+        <h2>Suất chiếu khả dụng</h2>
+
+        <div th:if="${#lists.isEmpty(showtimes)}" class="empty-showtimes">
+            Hiện chưa có suất chiếu nào cho phim này hoặc tất cả suất đã hết hạn.
+        </div>
+
+        <div th:each="st : ${showtimes}" class="showtime-item">
+            <div class="showtime-info">
+                <strong th:text="${#temporals.format(st.startTime, 'dd/MM/yyyy HH:mm')}">Giờ chiếu</strong>
+                <span th:text="'Phòng: ' + ${st.room.roomName}">Phòng</span>
+            </div>
+            <span th:if="${st.status == 'SOLD_OUT'}" style="color:#ff6b6b;font-weight:600;">Hết vé</span>
+            <a th:if="${st.status != 'SOLD_OUT' and (isCustomer or !isLoggedIn)}"
+               th:href="@{/booking/view(showtimeId=${st.id})}" class="btn-book">Chọn ghế</a>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

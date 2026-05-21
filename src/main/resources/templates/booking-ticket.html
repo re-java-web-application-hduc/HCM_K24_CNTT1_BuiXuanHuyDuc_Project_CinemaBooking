@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Đặt Vé</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+        .container {
+            max-width: 960px;
+            width: 100%;
+            background: #262626;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .screen {
+            background: #595959;
+            height: 20px;
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 12px;
+            color: #ccc;
+            line-height: 20px;
+            border-radius: 4px;
+        }
+        .seating-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 768px) {
+            .seating-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+        .login-hint {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 16px;
+            padding: 10px;
+            background: #333;
+            border-radius: 6px;
+        }
+        .login-hint a { color: #ffcc00; }
+        .seat {
+            background-color: #444;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .seat:hover:not(.taken) { background-color: #666; }
+        .seat.selected { background-color: #ffcc00; color: #000; }
+        .seat.taken {
+            background-color: #5c1a1a;
+            color: #888;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+        .btn-booking {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .btn-booking:hover { background-color: #ff1a25; }
+        .legend { font-size: 0.85rem; color: #aaa; margin-bottom: 12px; }
+        .legend span { margin-right: 16px; }
+        .legend .box { display: inline-block; width: 14px; height: 14px; vertical-align: middle; margin-right: 4px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <p style="margin-bottom:12px;">
+        <a href="/" style="color:#ffcc00;text-decoration:none;">← Trang chủ</a>
+        <a th:if="${isLoggedIn}" th:href="@{/booking/history}" style="color:#ffcc00;text-decoration:none;margin-left:16px;">Lịch sử đặt vé</a>
+    </p>
+    <h2 style="color: #ffcc00; margin-top: 0;">Hệ Thống Đặt Vé Smart Cinema</h2>
+    <p><strong>Phim đang chọn:</strong>
+        <span th:text="${movieTitle != null ? movieTitle : 'Chưa chọn — hãy vào Trang chủ'}">Phim</span>
+    </p>
+    <p><strong>Suất chiếu ID:</strong>
+        <span id="showtimeIdDisplay" th:text="${showtimeId != null ? showtimeId : '—'}">—</span>
+    </p>
+    <p th:if="${showtime != null}">
+        <strong>Giờ chiếu:</strong>
+        <span th:text="${#temporals.format(showtime.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+        · <strong>Phòng:</strong> <span th:text="${showtime.room.roomName}"></span>
+    </p>
+    <p th:unless="${showtime != null}" style="color:#ff6b6b;font-size:0.9rem;">
+        Chưa có suất chiếu. <a href="/" style="color:#ffcc00;">Quay về trang chủ</a> để chọn phim.
+    </p>
+
+    <p class="login-hint" th:if="${showtime != null and !isLoggedIn}">
+        Bạn có thể xem và chọn ghế không cần đăng nhập.
+        Khi bấm <strong>Xác nhận đặt vé</strong> mới cần tài khoản —
+        <a th:href="@{/login}">Đăng nhập</a> hoặc <a th:href="@{/register}">Đăng ký</a>.
+    </p>
+    <p class="login-hint" th:if="${showtime != null and isLoggedIn}">
+        Đã đăng nhập: <strong th:text="${currentUsername}"></strong>.
+        Sau khi đặt vé, xem và hủy tại
+        <a th:href="@{/booking/history}">Lịch sử đặt vé</a> (hủy trước 24h).
+    </p>
+
+    <div class="legend">
+        <span><i class="box" style="background:#444"></i> Trống</span>
+        <span><i class="box" style="background:#ffcc00"></i> Đang chọn</span>
+        <span><i class="box" style="background:#5c1a1a"></i> Đã đặt</span>
+    </div>
+
+    <div class="screen">MÀN HÌNH CHIẾU PHÍM</div>
+    <div id="seatingGrid" class="seating-grid">
+        <p style="color:#888;grid-column:1/-1;">Đang tải sơ đồ ghế...</p>
+    </div>
+
+    <button class="btn-booking" onclick="executeBookingSubmit()">XÁC NHẬN ĐẶT VÉ</button>
+</div>
+
+<script th:inline="javascript">
+    const CURRENT_USER_ID = /*[[${currentUserId}]]*/ null;
+
+    document.addEventListener('DOMContentLoaded', loadSeats);
+
+    function loadSeats() {
+        const showtimeIdEl = document.getElementById('showtimeIdDisplay');
+        const showtimeId = showtimeIdEl ? parseInt(showtimeIdEl.textContent.trim(), 10) : NaN;
+        const grid = document.getElementById('seatingGrid');
+
+        if (!showtimeId || isNaN(showtimeId)) {
+            grid.innerHTML = '<p style="color:#888;grid-column:1/-1;">Chọn suất chiếu từ trang chủ.</p>';
+            return;
+        }
+
+        fetch('/booking/seats?showtimeId=' + showtimeId)
+            .then(r => r.json())
+            .then(seats => {
+                if (!seats.length) {
+                    grid.innerHTML = '<p style="color:#888;grid-column:1/-1;">Không có ghế trong phòng.</p>';
+                    return;
+                }
+                grid.innerHTML = '';
+                seats.forEach(s => {
+                    const div = document.createElement('div');
+                    div.className = 'seat' + (s.taken ? ' taken' : '');
+                    div.setAttribute('data-id', s.id);
+                    div.textContent = s.seatName;
+                    if (!s.taken) {
+                        div.addEventListener('click', () => div.classList.toggle('selected'));
+                    }
+                    grid.appendChild(div);
+                });
+            })
+            .catch(() => {
+                grid.innerHTML = '<p style="color:#ff6b6b;grid-column:1/-1;">Không tải được sơ đồ ghế.</p>';
+            });
+    }
+
+    function executeBookingSubmit() {
+        const selectedSeats = document.querySelectorAll('.seat.selected');
+        const seatIds = Array.from(selectedSeats).map(seat => parseInt(seat.getAttribute('data-id'), 10));
+
+        if (seatIds.length === 0) {
+            alert("Vui lòng chọn ít nhất một ghế ngồi trước khi thanh toán!");
+            return;
+        }
+
+        const showtimeIdEl = document.getElementById('showtimeIdDisplay');
+        const showtimeId = showtimeIdEl ? parseInt(showtimeIdEl.textContent.trim(), 10) : NaN;
+        if (!showtimeId || isNaN(showtimeId)) {
+            alert("Vui lòng chọn phim và suất chiếu từ trang chủ trước!");
+            window.location.href = '/';
+            return;
+        }
+
+        if (!CURRENT_USER_ID) {
+            alert("Vui lòng đăng nhập để đặt vé (customer1 / 123456).");
+            window.location.href = '/login';
+            return;
+        }
+
+        const requestPayload = { showtimeId: showtimeId, seatIds: seatIds };
+
+        fetch('/booking/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestPayload)
+        })
+            .then(async response => {
+                if (response.ok) {
+                    if (confirm("Đặt vé thành công (chờ thanh toán tại quầy). Xem lịch sử đặt vé?")) {
+                        window.location.href = '/booking/history';
+                    } else {
+                        loadSeats();
+                    }
+                } else {
+                    const errorText = await response.text();
+                    alert("Thao tác thất bại: " + errorText);
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi kết nối hệ thống:', error);
+                alert("Không thể kết nối đến máy chủ Java Backend!");
+            });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Vé #' + ${booking.bookingId}">In vé</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            color: #111;
+            padding: 24px;
+        }
+        .ticket {
+            max-width: 360px;
+            margin: 0 auto;
+            border: 2px dashed #333;
+            padding: 24px;
+        }
+        .ticket h1 { font-size: 1.25rem; color: #c41e3a; margin-bottom: 4px; }
+        .ticket h2 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; }
+        .ticket p { margin-bottom: 8px; font-size: 0.95rem; }
+        .ticket .code { font-size: 1.5rem; font-weight: 700; letter-spacing: 2px; margin: 12px 0; }
+        .ticket hr { border: none; border-top: 1px solid #ccc; margin: 16px 0; }
+        .no-print { text-align: center; margin-bottom: 20px; }
+        .no-print button {
+            background: #c41e3a;
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        @media print {
+            .no-print { display: none; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="no-print">
+    <button type="button" onclick="window.print()">In vé</button>
+    <p style="margin-top:8px;color:#666;font-size:0.85rem;">
+        <a th:href="@{/staff/orders/{id}(id=${booking.bookingId})}">← Quay lại chi tiết đơn</a>
+    </p>
+</div>
+
+<div class="ticket">
+    <h1>SMART CINEMA</h1>
+    <h2 th:text="${booking.movieTitle}">Tên phim</h2>
+    <p class="code" th:text="'#' + ${booking.bookingId}">#1</p>
+    <hr/>
+    <p><strong>Giờ chiếu:</strong>
+        <span th:text="${#temporals.format(booking.showtimeStart, 'dd/MM/yyyy HH:mm')}"></span></p>
+    <p><strong>Phòng:</strong> <span th:text="${booking.roomName}"></span></p>
+    <p><strong>Ghế:</strong> <span th:text="${booking.seatNames}"></span></p>
+    <p><strong>Khách:</strong> <span th:text="${booking.customerName}"></span></p>
+    <p><strong>Tổng:</strong>
+        <span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span></p>
+    <p><strong>Ngày in:</strong> <span th:text="${#temporals.format(booking.bookingDate, 'dd/MM/yyyy HH:mm')}"></span></p>
+    <hr/>
+    <p style="font-size:0.8rem;color:#555;">Vui lòng đến trước giờ chiếu 15 phút. Vé có giá trị một lần.</p>
+</div>
+<script>window.onload = function() { window.print(); };</script>
+</body>
+</html>

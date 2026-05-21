@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Lịch sử đặt vé</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px;
+            border-bottom: 1px solid #333;
+            background: rgba(0,0,0,0.5);
+        }
+        header a { color: #ffcc00; text-decoration: none; margin-left: 16px; font-size: 0.9rem; }
+        .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+        h1 { color: #ffcc00; margin-bottom: 8px; }
+        .sub { color: #888; margin-bottom: 24px; }
+        .card {
+            background: #262626;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .card h3 { color: #fff; margin-bottom: 8px; }
+        .meta { color: #aaa; font-size: 0.9rem; line-height: 1.6; }
+        .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .status.SUCCESS { background: #1a4d2e; color: #6bcf7f; }
+        .status.PENDING { background: #4d4d1a; color: #ffcc00; }
+        .status.CANCELLED { background: #4d1a1a; color: #ff6b6b; }
+        .status.EXPIRED { background: #333; color: #aaa; }
+        .btn-cancel {
+            margin-top: 12px;
+            background: #e50914;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-cancel:hover { background: #ff1a25; }
+        .btn-cancel:disabled { background: #555; cursor: not-allowed; }
+        .empty { text-align: center; color: #888; padding: 48px; }
+    </style>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+
+<div class="wrap">
+    <h1>Lịch sử đặt vé</h1>
+    <p class="sub">Xem hóa đơn chi tiết và hủy vé trước 24 giờ so với giờ chiếu.</p>
+
+    <div th:if="${#lists.isEmpty(bookings)}" class="empty">
+        <p>Bạn chưa có đơn đặt vé nào.</p>
+        <p style="margin-top:12px;"><a th:href="@{/}" style="color:#ffcc00;">Chọn phim và đặt vé</a></p>
+    </div>
+
+    <div th:each="b : ${bookings}" class="card">
+        <h3 th:text="${b.movieTitle}">Tên phim</h3>
+        <p class="meta">
+            <strong>Mã đơn:</strong> <span th:text="${b.bookingId}"></span><br/>
+            <strong>Giờ chiếu:</strong>
+            <span th:text="${#temporals.format(b.showtimeStart, 'dd/MM/yyyy HH:mm')}"></span><br/>
+            <strong>Phòng:</strong> <span th:text="${b.roomName}"></span><br/>
+            <strong>Ghế:</strong> <span th:text="${b.seatNames}"></span><br/>
+            <strong>Tổng tiền:</strong>
+            <span th:text="${#numbers.formatDecimal(b.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span><br/>
+            <strong>Ngày đặt:</strong>
+            <span th:text="${#temporals.format(b.bookingDate, 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+        <span class="status" th:classappend="' ' + ${b.status}" th:text="${b.status}">SUCCESS</span>
+        <p th:if="${b.status == 'PENDING'}" class="meta" style="margin-top:8px;color:#ffcc00;">
+            Đơn chờ thanh toán tại quầy — thanh toán trong 15 phút hoặc đơn tự hủy.
+        </p>
+        <p th:if="${b.status == 'EXPIRED'}" class="meta" style="margin-top:8px;color:#888;">
+            Đơn hết hạn (quá 15 phút chưa thanh toán) — ghế đã được giải phóng.
+        </p>
+
+        <button th:if="${b.canCancel}" type="button" class="btn-cancel"
+                th:attr="data-id=${b.bookingId}"
+                onclick="cancelBooking(this)">Hủy vé &amp; giải phóng ghế</button>
+        <p th:unless="${b.canCancel}" class="meta" style="margin-top:10px;color:#666;">
+            Không thể hủy (đã hủy, hết hạn hoặc trong vòng 24h trước giờ chiếu).
+        </p>
+    </div>
+</div>
+
+<script>
+    function cancelBooking(btn) {
+        const id = btn.getAttribute('data-id');
+        if (!confirm('Bạn chắc chắn muốn hủy đơn đặt vé #' + id + '? Ghế sẽ được giải phóng ngay.')) {
+            return;
+        }
+        btn.disabled = true;
+        fetch('/booking/cancel/' + id, { method: 'POST' })
+            .then(async r => {
+                const text = await r.text();
+                if (r.ok) {
+                    alert(text);
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + text);
+                    btn.disabled = false;
+                }
+            })
+            .catch(() => {
+                alert('Không kết nối được máy chủ.');
+                btn.disabled = false;
+            });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký - Smart Cinema</title>
+    <th:block th:replace="~{fragments/auth-styles :: authStyles}"></th:block>
+</head>
+<body>
+<div class="auth-box">
+    <h1>Smart Cinema</h1>
+    <p class="subtitle">Tạo tài khoản mới</p>
+    <p th:if="${error}" class="msg-error" th:text="${error}">Lỗi</p>
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <label for="username">Tên đăng nhập *</label>
+        <input type="text" id="username" th:field="*{username}" required autofocus/>
+        <p th:if="${#fields.hasErrors('username')}" class="field-error" th:errors="*{username}"></p>
+
+        <label for="fullName">Họ và tên *</label>
+        <input type="text" id="fullName" th:field="*{fullName}" required/>
+        <p th:if="${#fields.hasErrors('fullName')}" class="field-error" th:errors="*{fullName}"></p>
+
+        <label for="phone">Số điện thoại</label>
+        <input type="text" id="phone" th:field="*{phone}"/>
+
+        <label for="address">Địa chỉ</label>
+        <input type="text" id="address" th:field="*{address}"/>
+
+        <label for="password">Mật khẩu *</label>
+        <input type="password" id="password" th:field="*{password}" required/>
+        <p th:if="${#fields.hasErrors('password')}" class="field-error" th:errors="*{password}"></p>
+
+        <label for="confirmPassword">Xác nhận mật khẩu *</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" required/>
+
+        <button type="submit">Đăng ký</button>
+    </form>
+    <div class="links">
+        <a th:href="@{/login}">Đã có tài khoản? Đăng nhập</a><br/><br/>
+        <a th:href="@{/}">← Về trang chủ</a>
+    </div>
+</div>
+</body>
+</html>

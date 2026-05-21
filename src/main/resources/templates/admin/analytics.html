@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard thống kê - Admin</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+    <style>
+        .kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+        .kpi { background: #262626; border-radius: 10px; padding: 20px; border: 1px solid #333; }
+        .kpi .val { font-size: 1.4rem; color: #ffcc00; font-weight: 700; }
+        .kpi .lbl { color: #888; font-size: 0.85rem; margin-top: 6px; }
+        .chart-box { background: #262626; border-radius: 10px; padding: 20px; margin-bottom: 24px; border: 1px solid #333; }
+        .chart-box h2 { color: #ffcc00; font-size: 1rem; margin-bottom: 16px; }
+        canvas { max-height: 320px; }
+        .note { color: #666; font-size: 0.85rem; margin-top: 8px; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Dashboard thống kê</h1>
+    <p class="sub"><a th:href="@{/admin}" style="color:#ffcc00;">← Bảng quản trị</a></p>
+
+    <div class="kpi-row">
+        <div class="kpi">
+            <div class="val" th:text="${#numbers.formatDecimal(stats.totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></div>
+            <div class="lbl">Tổng doanh thu (đơn SUCCESS)</div>
+        </div>
+        <div class="kpi">
+            <div class="val" th:text="${stats.successBookingCount}"></div>
+            <div class="lbl">Số đơn thành công</div>
+        </div>
+    </div>
+
+    <div class="chart-box">
+        <h2>Doanh thu theo tháng</h2>
+        <canvas id="monthChart"></canvas>
+        <p class="note" th:if="${#lists.isEmpty(stats.revenueByMonth)}">Chưa có dữ liệu SUCCESS để vẽ biểu đồ.</p>
+    </div>
+
+    <div class="chart-box">
+        <h2>Top 5 phim doanh thu cao nhất</h2>
+        <canvas id="topMoviesChart"></canvas>
+        <p class="note" th:if="${#lists.isEmpty(stats.top5Movies)}">Chưa có dữ liệu.</p>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const monthLabels = /*[[${stats.revenueByMonth.![label]}]]*/ [];
+    const monthValues = /*[[${stats.revenueByMonth.![revenue]}]]*/ [];
+    const movieLabels = /*[[${stats.top5Movies.![movieTitle]}]]*/ [];
+    const movieValues = /*[[${stats.top5Movies.![revenue]}]]*/ [];
+
+    if (monthLabels.length > 0) {
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: 'Doanh thu (VNĐ)',
+                    data: monthValues,
+                    backgroundColor: 'rgba(229, 9, 20, 0.7)',
+                    borderColor: '#e50914',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#ccc' } } },
+                scales: {
+                    x: { ticks: { color: '#aaa' }, grid: { color: '#333' } },
+                    y: { ticks: { color: '#aaa' }, grid: { color: '#333' } }
+                }
+            }
+        });
+    }
+
+    if (movieLabels.length > 0) {
+        new Chart(document.getElementById('topMoviesChart'), {
+            type: 'doughnut',
+            data: {
+                labels: movieLabels,
+                datasets: [{
+                    data: movieValues,
+                    backgroundColor: ['#e50914', '#ffcc00', '#6bcf7f', '#7ec8e3', '#d4a5ff']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom', labels: { color: '#ccc' } } }
+            }
+        });
+    }
+</script>
+</body>
+</html>

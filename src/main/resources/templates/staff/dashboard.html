@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Nhân viên - Smart Cinema</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Khu vực nhân viên <span class="role-badge role-STAFF">STAFF</span></h1>
+    <p class="sub">Xin chào <strong th:text="${currentUsername}"></strong> — quầy vé, tra cứu đơn và lịch chiếu.</p>
+    <div class="cards">
+        <a class="card" th:href="@{/staff/orders}">
+            <h3>Tra cứu &amp; quầy vé</h3>
+            <p>Tìm đơn theo mã, xác nhận thanh toán, in vé.</p>
+        </a>
+        <a class="card" th:href="@{/staff/showtimes}">
+            <h3>Lịch suất chiếu</h3>
+            <p>Xem toàn bộ suất chiếu và trạng thái phòng.</p>
+        </a>
+        <a class="card" th:href="@{/staff/revenue}">
+            <h3>Doanh thu</h3>
+            <p>Xem báo cáo doanh thu theo phim (chỉ xem).</p>
+        </a>
+        <a class="card" th:href="@{/profile}">
+            <h3>Hồ sơ cá nhân</h3>
+            <p>Cập nhật thông tin nhân viên.</p>
+        </a>
+        <a class="card" th:href="@{/}">
+            <h3>Trang chủ phim</h3>
+            <p>Xem danh sách phim đang chiếu.</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>

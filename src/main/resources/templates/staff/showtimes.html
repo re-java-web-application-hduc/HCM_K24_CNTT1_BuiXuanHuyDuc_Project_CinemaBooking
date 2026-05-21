@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch chiếu - Staff</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Lịch suất chiếu</h1>
+    <p class="sub"><a th:href="@{/staff}" style="color:#ffcc00;">← Nhân viên</a></p>
+    <table>
+        <thead><tr><th>Phim</th><th>Phòng</th><th>Bắt đầu</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        <tr th:each="st : ${showtimes}">
+            <td th:text="${st.movie.title}"></td>
+            <td th:text="${st.room.roomName}"></td>
+            <td th:text="${#temporals.format(st.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+            <td>
+                <span th:if="${st.status == 'SOLD_OUT'}" style="color:#ff6b6b;">Hết vé</span>
+                <span th:unless="${st.status == 'SOLD_OUT'}" th:text="${st.status}"></span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

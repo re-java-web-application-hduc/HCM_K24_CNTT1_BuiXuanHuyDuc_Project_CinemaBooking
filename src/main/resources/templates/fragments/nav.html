@@ -1,0 +1,13 @@
+<header th:fragment="mainNav" class="site-header">
+    <div class="logo">Smart <span>Cinema</span></div>
+    <nav>
+        <a th:href="@{/}">Trang chủ</a>
+        <a th:if="${isCustomer or !isLoggedIn}" th:href="@{/booking/view}">Đặt vé</a>
+        <a th:if="${isCustomer}" th:href="@{/booking/history}">Lịch sử vé</a>
+        <a th:if="${isStaff}" th:href="@{/staff}">Nhân viên</a>
+        <a th:if="${isAdmin}" th:href="@{/admin}">Quản trị</a>
+        <a th:if="${isLoggedIn}" th:href="@{/profile}">Hồ sơ</a>
+        <a th:if="${isLoggedIn}" th:href="@{/logout}">Đăng xuất</a>
+        <a th:unless="${isLoggedIn}" th:href="@{/login}">Đăng nhập</a>
+    </nav>
+</header>

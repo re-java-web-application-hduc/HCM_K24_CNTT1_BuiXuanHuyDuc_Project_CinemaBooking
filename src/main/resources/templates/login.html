@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập - Smart Cinema</title>
+    <th:block th:replace="~{fragments/auth-styles :: authStyles}"></th:block>
+</head>
+<body>
+<div class="auth-box">
+    <h1>Smart Cinema</h1>
+    <p class="subtitle">Đăng nhập tài khoản</p>
+    <p th:if="${param.error}" class="msg-error">Tên đăng nhập hoặc mật khẩu không đúng.</p>
+    <p th:if="${param.logout}" class="msg-ok">Đã đăng xuất thành công.</p>
+    <p th:if="${param.registered}" class="msg-ok">Đăng ký thành công. Hãy đăng nhập.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" name="username" required autofocus/>
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" name="password" required/>
+        <button type="submit">Đăng nhập</button>
+    </form>
+    <p style="color:#666;font-size:0.8rem;line-height:1.5;margin-top:16px;">
+        Tài khoản mẫu: <strong>admin</strong> / <strong>staff</strong> / <strong>customer1</strong> — mật khẩu <strong>123456</strong>
+    </p>
+    <div class="links">
+        <a th:href="@{/register}">Khách hàng mới? Đăng ký</a><br/><br/>
+        <a th:href="@{/}">← Về trang chủ</a>
+    </div>
+</div>
+</body>
+</html>

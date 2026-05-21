@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Đơn #' + ${booking.bookingId}">Chi tiết đơn</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+    <style>
+        .detail-box { background:#262626; border-radius:8px; padding:24px; margin-bottom:20px; line-height:1.8; }
+        .detail-box strong { color:#ffcc00; }
+        .status { display:inline-block; padding:4px 12px; border-radius:4px; font-weight:600; font-size:0.85rem; }
+        .status.SUCCESS { background:#1a4d2e; color:#6bcf7f; }
+        .status.PENDING { background:#4d4d1a; color:#ffcc00; }
+        .status.CANCELLED { background:#4d1a1a; color:#ff6b6b; }
+        .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+    </style>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Chi tiết đơn <span th:text="'#' + ${booking.bookingId}"></span></h1>
+    <p class="sub"><a th:href="@{/staff/orders}" style="color:#ffcc00;">← Tra cứu đơn khác</a></p>
+    <p th:if="${message}" class="msg-ok" th:text="${message}"></p>
+    <p th:if="${error}" class="msg-error" th:text="${error}"></p>
+
+    <div class="detail-box">
+        <p><strong>Khách:</strong> <span th:text="${booking.customerName}"></span>
+            (<span th:text="${booking.customerUsername}"></span>)</p>
+        <p><strong>Phim:</strong> <span th:text="${booking.movieTitle}"></span></p>
+        <p><strong>Giờ chiếu:</strong>
+            <span th:text="${#temporals.format(booking.showtimeStart, 'dd/MM/yyyy HH:mm')}"></span></p>
+        <p><strong>Phòng:</strong> <span th:text="${booking.roomName}"></span></p>
+        <p><strong>Ghế:</strong> <span th:text="${booking.seatNames}"></span></p>
+        <p><strong>Tổng tiền:</strong>
+            <span th:text="${#numbers.formatDecimal(booking.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span></p>
+        <p><strong>Ngày đặt:</strong>
+            <span th:text="${#temporals.format(booking.bookingDate, 'dd/MM/yyyy HH:mm')}"></span></p>
+        <p><strong>Trạng thái:</strong>
+            <span class="status" th:classappend="' ' + ${booking.status}" th:text="${booking.status}"></span></p>
+        <p th:if="${booking.status == 'PENDING'}" class="sub" style="margin-top:12px;">
+            Khách đặt online — chờ thanh toán tại quầy. Bấm xác nhận sau khi thu tiền.
+        </p>
+    </div>
+
+    <div class="actions">
+        <form th:if="${booking.canConfirmPayment}" th:action="@{/staff/orders/{id}/confirm(id=${booking.bookingId})}" method="post">
+            <button type="submit" class="btn" onclick="return confirm('Xác nhận đã thu tiền tại quầy?')">
+                Xác nhận thanh toán
+            </button>
+        </form>
+        <a th:if="${booking.status == 'SUCCESS'}" th:href="@{/staff/orders/{id}/print(id=${booking.bookingId})}"
+           class="btn btn-secondary" target="_blank">In vé</a>
+        <a th:href="@{/staff/orders}" class="btn btn-secondary">Tra cứu khác</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ sơ - Smart Cinema</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Hồ sơ cá nhân <span th:class="'role-badge role-' + ${user.role}" th:text="${user.role}"></span></h1>
+    <p class="sub">Tài khoản: <strong th:text="${user.username}"></strong></p>
+    <p th:if="${message}" class="msg-ok" th:text="${message}"></p>
+
+    <form th:action="@{/profile}" method="post" style="background:#262626;padding:24px;border-radius:8px;max-width:480px;">
+        <label>Họ và tên</label>
+        <input type="text" name="fullName" th:value="${profile.fullName}" required/>
+        <label>Số điện thoại</label>
+        <input type="text" name="phone" th:value="${profile.phone}"/>
+        <label>Email (nhận vé QR sau thanh toán)</label>
+        <input type="email" name="email" th:value="${profile.email}" placeholder="customer@email.com"/>
+        <label>Địa chỉ</label>
+        <input type="text" name="address" th:value="${profile.address}"/>
+        <button type="submit" class="btn">Lưu hồ sơ</button>
+    </form>
+    <p style="margin-top:20px;">
+        <a th:if="${isAdmin}" th:href="@{/admin}" style="color:#ffcc00;">← Quản trị</a>
+        <a th:if="${isStaff}" th:href="@{/staff}" style="color:#ffcc00;">← Nhân viên</a>
+        <a th:if="${isCustomer}" th:href="@{/}" style="color:#ffcc00;">← Trang chủ</a>
+    </p>
+</div>
+</body>
+</html>

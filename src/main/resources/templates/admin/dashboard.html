@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản trị - Smart Cinema</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Bảng quản trị <span class="role-badge role-ADMIN">ADMIN</span></h1>
+    <p class="sub">Xin chào <strong th:text="${currentUsername}"></strong> — quản lý phim, suất chiếu và tài khoản.</p>
+    <div class="cards">
+        <a class="card" th:href="@{/admin/movies}">
+            <h3>Quản lý phim</h3>
+            <p>Thêm, sửa, xóa danh mục phim.</p>
+        </a>
+        <a class="card" th:href="@{/admin/showtimes}">
+            <h3>Suất chiếu</h3>
+            <p>Tạo lịch chiếu, kiểm tra xung đột phòng.</p>
+        </a>
+        <a class="card" th:href="@{/admin/users}">
+            <h3>Tài khoản</h3>
+            <p>Xem người dùng và phân quyền.</p>
+        </a>
+        <a class="card" th:href="@{/admin/analytics}">
+            <h3>Dashboard thống kê</h3>
+            <p>Doanh thu theo tháng, Top 5 phim (biểu đồ).</p>
+        </a>
+        <a class="card" th:href="@{/admin/revenue}">
+            <h3>Doanh thu (bảng)</h3>
+            <p>Báo cáo doanh thu theo phim.</p>
+        </a>
+        <a class="card" th:href="@{/profile}">
+            <h3>Hồ sơ cá nhân</h3>
+            <p>Cập nhật thông tin admin.</p>
+        </a>
+    </div>
+</div>
+</body>
+</html>

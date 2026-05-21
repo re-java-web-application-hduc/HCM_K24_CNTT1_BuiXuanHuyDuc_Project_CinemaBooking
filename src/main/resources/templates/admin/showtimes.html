@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Suất chiếu - Admin</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Quản lý suất chiếu</h1>
+    <p class="sub"><a th:href="@{/admin}" style="color:#ffcc00;">← Bảng quản trị</a> — Tự tính giờ kết thúc, 15 phút dọn phòng, chặn trùng lịch.</p>
+    <p th:if="${message}" class="msg-ok" th:text="${message}"></p>
+    <p th:if="${error}" class="msg-error" th:text="${error}"></p>
+
+    <form th:action="@{/admin/showtimes}" method="post" style="background:#262626;padding:20px;border-radius:8px;margin-bottom:28px;">
+        <label>Phim</label>
+        <select name="movieId" required>
+            <option value="">-- Chọn phim --</option>
+            <option th:each="m : ${movies}" th:value="${m.id}" th:text="${m.title}"></option>
+        </select>
+        <label>Phòng</label>
+        <select name="roomId" required>
+            <option th:each="r : ${rooms}" th:value="${r.id}" th:text="${r.roomName + ' (' + r.totalSeats + ' ghế)'}"></option>
+        </select>
+        <label>Bắt đầu chiếu</label>
+        <input type="datetime-local" name="startTime" required/>
+        <button type="submit" class="btn">Tạo suất chiếu</button>
+    </form>
+
+    <table>
+        <thead><tr><th>Phim</th><th>Phòng</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        <tr th:each="st : ${showtimes}">
+            <td th:text="${st.movie.title}"></td>
+            <td th:text="${st.room.roomName}"></td>
+            <td th:text="${#temporals.format(st.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${#temporals.format(st.endTime, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${st.status}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

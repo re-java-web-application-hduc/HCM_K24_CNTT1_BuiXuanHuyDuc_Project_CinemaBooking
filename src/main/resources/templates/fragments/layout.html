@@ -1,0 +1,83 @@
+<style th:fragment="siteStyles">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(180deg, #0d0d0d 0%, #1a1a2e 100%);
+        color: #fff;
+        min-height: 100vh;
+    }
+    .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 40px;
+        background: rgba(0,0,0,0.6);
+        border-bottom: 1px solid #333;
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #e50914; }
+    .logo span { color: #ffcc00; }
+    .site-header nav a {
+        color: #ccc;
+        text-decoration: none;
+        margin-left: 20px;
+        font-size: 0.95rem;
+    }
+    .site-header nav a:hover { color: #fff; }
+    .page-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 24px 60px; }
+    h1 { color: #ffcc00; margin-bottom: 8px; }
+    .sub { color: #888; margin-bottom: 24px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+        background: #262626;
+        border-radius: 10px;
+        padding: 20px;
+        text-decoration: none;
+        color: #fff;
+        border: 1px solid #333;
+        transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #e50914; }
+    .card h3 { color: #ffcc00; margin-bottom: 8px; font-size: 1rem; }
+    .card p { color: #aaa; font-size: 0.85rem; line-height: 1.5; }
+    .msg-ok { color: #6bcf7f; margin-bottom: 12px; }
+    .msg-error { color: #ff6b6b; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; background: #262626; border-radius: 8px; overflow: hidden; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #1a1a1a; color: #ffcc00; }
+    .btn {
+        display: inline-block;
+        background: #e50914;
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+    .btn:hover { background: #ff1a25; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-secondary { background: #444; }
+    label { display: block; color: #aaa; margin-bottom: 6px; font-size: 0.9rem; }
+    input, select {
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+        margin-bottom: 14px;
+        background: #1a1a1a;
+        border: 1px solid #444;
+        border-radius: 6px;
+        color: #fff;
+    }
+    .role-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+    .role-ADMIN { background: #4a1a6e; color: #d4a5ff; }
+    .role-STAFF { background: #1a3a4d; color: #7ec8e3; }
+    .role-CUSTOMER { background: #1a4d2e; color: #6bcf7f; }
+</style>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${reportTitle}">Báo cáo</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1 th:text="${reportTitle}">Báo cáo</h1>
+    <p class="sub"><a th:href="${backUrl}" style="color:#ffcc00;">← Quay lại</a></p>
+    <table th:if="${report != null and !#lists.isEmpty(report)}">
+        <thead><tr><th>Phim</th><th>Doanh thu (VNĐ)</th></tr></thead>
+        <tbody>
+        <tr th:each="row : ${report}">
+            <td th:text="${row[0]}"></td>
+            <td th:text="${#numbers.formatDecimal(row[1], 0, 'COMMA', 0, 'POINT')}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${report == null or #lists.isEmpty(report)}" style="color:#888;">Chưa có dữ liệu.</p>
+</div>
+</body>
+</html>

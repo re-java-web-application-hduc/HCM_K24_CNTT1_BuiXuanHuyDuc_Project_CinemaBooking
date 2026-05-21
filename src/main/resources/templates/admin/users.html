@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Tài khoản - Admin</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Quản lý tài khoản</h1>
+    <p class="sub"><a th:href="@{/admin}" style="color:#ffcc00;">← Bảng quản trị</a> — Khách hàng / Nhân viên / Admin.</p>
+    <table>
+        <thead><tr><th>ID</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Họ tên</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}"></td>
+            <td th:text="${u.username}"></td>
+            <td><span th:class="'role-badge role-' + ${u.role}" th:text="${u.role}"></span></td>
+            <td th:text="${u.profile != null ? u.profile.fullName : '—'}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p style="margin-top:16px;color:#888;font-size:0.85rem;">Khách mới đăng ký qua /register luôn có role CUSTOMER. Mật khẩu đã băm BCrypt trong DB.</p>
+</div>
+</body>
+</html>

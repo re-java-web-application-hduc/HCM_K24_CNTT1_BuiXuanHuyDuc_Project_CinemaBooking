@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý phim - Admin</title>
+    <th:block th:replace="~{fragments/layout :: siteStyles}"></th:block>
+</head>
+<body>
+<th:block th:replace="~{fragments/nav :: mainNav}"></th:block>
+<div class="page-wrap">
+    <h1>Quản lý phim</h1>
+    <p class="sub"><a th:href="@{/admin}" style="color:#ffcc00;">← Bảng quản trị</a></p>
+    <p th:if="${message}" class="msg-ok" th:text="${message}"></p>
+    <p th:if="${error}" class="msg-error" th:text="${error}"></p>
+
+    <h2 style="color:#e50914;font-size:1.1rem;margin:24px 0 12px;">Thêm phim mới</h2>
+    <form th:action="@{/admin/movies}" method="post" style="background:#262626;padding:20px;border-radius:8px;margin-bottom:28px;">
+        <label>Tên phim</label>
+        <input type="text" name="title" required/>
+        <label>Thời lượng (phút)</label>
+        <input type="number" name="duration" min="1" required/>
+        <label>Mô tả</label>
+        <input type="text" name="description"/>
+        <label>URL poster (TMDB)</label>
+        <input type="text" name="poster" placeholder="https://image.tmdb.org/..."/>
+        <button type="submit" class="btn">Thêm phim</button>
+    </form>
+
+    <table>
+        <thead><tr><th>ID</th><th>Tên</th><th>Phút</th><th>Thao tác</th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${movies}">
+            <td th:text="${m.id}"></td>
+            <td th:text="${m.title}"></td>
+            <td th:text="${m.duration}"></td>
+            <td style="white-space:nowrap;">
+                <a th:href="@{/admin/movies/{id}/edit(id=${m.id})}" class="btn btn-sm btn-secondary">Sửa</a>
+                <form th:action="@{/admin/movies/{id}/delete(id=${m.id})}" method="post" style="display:inline;margin-left:6px;">
+                    <button type="submit" class="btn btn-sm"
+                            th:attr="data-title=${m.title}"
+                            onclick="return confirm('Xóa phim \'' + this.getAttribute('data-title') + '\'? Các suất chiếu liên quan cũng bị xóa.')">
+                        Xóa
+                    </button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
